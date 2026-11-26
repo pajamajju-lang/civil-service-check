@@ -13,17 +13,20 @@
   --bg:#f3f5f8; --surface:#ffffff; --ink:#18212f; --muted:#5b6678; --line:#dde2ea;
   --accent:#2453c7; --accent-soft:#e6ecfa;
   --yes:#1d7f55; --yes-soft:#e3f3ea; --no:#c2410c; --no-soft:#fbe9df; --empty:#e4e8ef;
+  --lv-ink:#1f3a5f; --lv-top:#1f3a5f; --lv-top-fg:#ffffff; --lv-mid:#e3ebf5; --lv-low:#fdf0cc; --gold:#f2b33d; --gold-ink:#3a2a05;
   --font-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --font-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#10151d; --surface:#18202b; --ink:#e7ecf3; --muted:#9aa6b8; --line:#2a3443;
   --accent:#7fa2ff; --accent-soft:#1f2c48;
-  --yes:#4fc48d; --yes-soft:#16302a; --no:#f08a55; --no-soft:#3a2418; --empty:#2a3342; color-scheme:dark}}
+  --yes:#4fc48d; --yes-soft:#16302a; --no:#f08a55; --no-soft:#3a2418; --empty:#2a3342;
+  --lv-ink:#dbe6ff; --lv-top:#24477a; --lv-top-fg:#ffffff; --lv-mid:#1f2c40; --lv-low:#352d1a; --gold:#f2b33d; --gold-ink:#3a2a05; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#10151d; --surface:#18202b; --ink:#e7ecf3; --muted:#9aa6b8; --line:#2a3443;
   --accent:#7fa2ff; --accent-soft:#1f2c48;
-  --yes:#4fc48d; --yes-soft:#16302a; --no:#f08a55; --no-soft:#3a2418; --empty:#2a3342; color-scheme:dark}
+  --yes:#4fc48d; --yes-soft:#16302a; --no:#f08a55; --no-soft:#3a2418; --empty:#2a3342;
+  --lv-ink:#dbe6ff; --lv-top:#24477a; --lv-top-fg:#ffffff; --lv-mid:#1f2c40; --lv-low:#352d1a; --gold:#f2b33d; --gold-ink:#3a2a05; color-scheme:dark}
 
 body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.6;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -73,9 +76,24 @@ aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);display:flex
 .score{font-family:var(--font-num);font-size:52px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
 .of{font-family:var(--font-num);color:var(--muted);font-size:18px}
 .grade{margin-left:auto;align-self:center;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--empty);color:var(--muted)}
-.grade[data-g="top"]{background:var(--yes-soft);color:var(--yes)}
-.grade[data-g="good"]{background:var(--accent-soft);color:var(--accent)}
-.grade[data-g="mid"],.grade[data-g="low"]{background:var(--no-soft);color:var(--no)}
+.grade[data-g="top"]{background:var(--gold);color:var(--gold-ink)}
+.grade[data-g="mid"]{background:var(--accent-soft);color:var(--accent)}
+.grade[data-g="low"]{background:var(--no-soft);color:var(--no)}
+.level{border-radius:12px;padding:20px 18px 22px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--lv-ink);background:var(--lv-mid);border-bottom:4px solid rgba(0,0,0,.12)}
+.level[data-g="top"]{background:var(--lv-top);color:var(--lv-top-fg)}
+.level[data-g="low"]{background:var(--lv-low)}
+.level svg{width:150px;max-width:100%;height:auto}
+.level .badge{font-family:var(--font-num);font-size:13px;font-weight:600;padding:2px 12px;border-radius:999px;background:var(--lv-ink);color:var(--surface)}
+.level[data-g="top"] .badge{background:var(--gold);color:var(--gold-ink)}
+.level .lv-name{font-size:26px;font-weight:700;line-height:1.2}
+.level .lv-msg{font-size:14px;margin:0}
+.level-pre{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.level-pre div{display:flex;gap:8px;align-items:center}
+.level-pre b{font-family:var(--font-num);font-weight:600;min-width:52px;color:var(--ink)}
+.reflect{display:flex;flex-direction:column;gap:12px}
+.reflect label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.reflect select{font:inherit;font-size:14px;font-weight:400;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);width:100%}
+.reflect select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cells{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
 .cell{height:22px;border-radius:3px;background:var(--empty);font-family:var(--font-num);font-size:10px;display:grid;place-items:center;color:var(--muted)}
 .cell[data-state="yes"]{background:var(--yes);color:var(--surface)}
@@ -126,6 +144,34 @@ aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);display:flex
         </div>
         <div class="cells" id="cells"></div>
         <p class="status" id="status">10문항 중 0문항 응답</p>
+      </div>
+
+      <div class="card">
+        <span class="label">나의 친절 레벨은?</span>
+        <div class="level" id="level" hidden>
+          <span id="level-art"></span>
+          <span class="badge" id="level-badge"></span>
+          <span class="lv-name" id="level-name"></span>
+          <p class="lv-msg" id="level-msg"></p>
+        </div>
+        <div class="level-pre" id="level-pre">
+          <span>10문항에 모두 답하면 레벨이 나옵니다.</span>
+          <div><b>8~10개</b>친절 만렙</div>
+          <div><b>5~7개</b>친절 성장캐</div>
+          <div><b>0~4개</b>친절 새싹</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="label">혼자 적어요</span>
+        <div class="reflect">
+          <label for="pick-strong">나의 ‘강점’ 습관 한 가지
+            <select id="pick-strong"></select>
+          </label>
+          <label for="pick-change">가장 먼저 바꾸고 싶은 ‘아니오’ 한 가지
+            <select id="pick-change"></select>
+          </label>
+        </div>
       </div>
 
       <div class="card">
@@ -206,17 +252,53 @@ function save(){ try { localStorage.setItem(STORE, JSON.stringify(answers)); } c
 
 function gradeOf(yes, done){
   if (done < ITEMS.length) return {g:"", label:"진단 중"};
-  if (yes >= 9) return {g:"top", label:"우수"};
-  if (yes >= 7) return {g:"good", label:"양호"};
-  if (yes >= 5) return {g:"mid", label:"보통"};
-  return {g:"low", label:"개선 필요"};
+  if (yes >= 8) return {g:"top", label:"친절 만렙"};
+  if (yes >= 5) return {g:"mid", label:"친절 성장캐"};
+  return {g:"low", label:"친절 새싹"};
 }
-const SUMMARY = {
-  top:"응대 습관이 몸에 배어 있습니다. 지금처럼 유지하세요.",
-  good:"기본기는 갖췄습니다. 아래 습관만 보완하면 우수 수준입니다.",
-  mid:"절반가량 실천 중입니다. 아래 습관부터 하나씩 바꿔 보세요.",
-  low:"기본 응대 습관을 다시 잡을 때입니다. 아래 순서대로 연습해 보세요."
+const SOIL = '<ellipse cx="80" cy="136" rx="62" ry="10" fill="#c9a27a"/>';
+const LEVELS = {
+  top:{badge:"8~10개", msg:"지금 습관을 동료에게 전수해 주세요",
+    art:`<svg viewBox="0 0 160 150" aria-hidden="true">${SOIL}
+      <rect x="74" y="80" width="12" height="56" fill="#7a5a3c"/>
+      <circle cx="80" cy="62" r="34" fill="#5d8f60"/><circle cx="54" cy="84" r="26" fill="#7fb069"/><circle cx="106" cy="84" r="26" fill="#7fb069"/>
+      <circle cx="70" cy="46" r="6" fill="#e0603a"/><circle cx="56" cy="88" r="6" fill="#e0603a"/><circle cx="100" cy="74" r="6" fill="#e0603a"/>
+      <polygon points="62,22 66,8 80,18 94,8 98,22" fill="#f2b33d" stroke="#2a2a2a" stroke-width="2" stroke-linejoin="round"/></svg>`},
+  mid:{badge:"5~7개", msg:"‘아니오’ 1~2개만 고치면 만렙",
+    art:`<svg viewBox="0 0 160 150" aria-hidden="true">${SOIL}
+      <line x1="80" y1="136" x2="80" y2="40" stroke="#5d8f60" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="60" cy="98" rx="24" ry="10" transform="rotate(30 60 98)" fill="#7fb069"/>
+      <ellipse cx="102" cy="72" rx="26" ry="10" transform="rotate(-35 102 72)" fill="#7fb069"/>
+      <ellipse cx="66" cy="44" rx="15" ry="7" transform="rotate(35 66 44)" fill="#7fb069"/>
+      <circle cx="80" cy="38" r="9" fill="#f2b33d"/></svg>`},
+  low:{badge:"0~4개", msg:"오늘 Module 2가 바로 내 시간!",
+    art:`<svg viewBox="0 0 160 150" aria-hidden="true">${SOIL}
+      <line x1="80" y1="136" x2="80" y2="96" stroke="#5d8f60" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="66" cy="92" rx="17" ry="9" transform="rotate(35 66 92)" fill="#7fb069"/>
+      <ellipse cx="95" cy="88" rx="19" ry="9" transform="rotate(-35 95 88)" fill="#7fb069"/></svg>`}
 };
+const SUMMARY = {
+  top:"응대 습관이 몸에 배어 있습니다.",
+  mid:"아래 ‘아니오’ 습관 한두 개만 바꾸면 만렙입니다.",
+  low:"아래 습관부터 하나씩 바꿔 보세요."
+};
+const PICK = "civil-habit-pick-v1";
+let picks = {strong:"", change:""};
+try { const p = JSON.parse(localStorage.getItem(PICK)); if (p && typeof p === "object") picks = Object.assign(picks, p); } catch(e) {}
+function fillSelect(sel, want, value){
+  const opts = ITEMS.map((it,i) => answers[i] === want ? i : -1).filter(i => i >= 0);
+  if (!opts.includes(Number(value)) || value === "") value = "";
+  sel.innerHTML = "";
+  const first = document.createElement("option"); first.value = "";
+  first.textContent = opts.length ? "골라 주세요" : (want === "yes" ? "‘예’로 답한 습관이 여기에 나옵니다" : "‘아니오’로 답한 습관이 여기에 나옵니다");
+  sel.appendChild(first);
+  opts.forEach(i => { const o = document.createElement("option"); o.value = i; o.textContent = `${i+1}. ${ITEMS[i].habit}`; sel.appendChild(o); });
+  sel.value = value; sel.disabled = !opts.length;
+  return value;
+}
+["strong","change"].forEach(k => $("pick-" + k).addEventListener("change", e => {
+  picks[k] = e.target.value; try { localStorage.setItem(PICK, JSON.stringify(picks)); } catch(err) {}
+}));
 
 function render(){
   const yes = answers.filter(a => a === "yes").length;
@@ -233,6 +315,16 @@ function render(){
   $("status").textContent = done < ITEMS.length
     ? `10문항 중 ${done}문항 응답 · 남은 문항 ${ITEMS.length - done}개`
     : SUMMARY[gr.g];
+
+  const lv = $("level");
+  if (gr.g){
+    const L = LEVELS[gr.g];
+    lv.dataset.g = gr.g; $("level-art").innerHTML = L.art;
+    $("level-badge").textContent = L.badge; $("level-name").textContent = gr.label; $("level-msg").textContent = L.msg;
+  }
+  lv.hidden = !gr.g; $("level-pre").hidden = !!gr.g;
+  picks.strong = fillSelect($("pick-strong"), "yes", picks.strong);
+  picks.change = fillSelect($("pick-change"), "no", picks.change);
 
   const areas = $("areas"); areas.innerHTML = "";
   AREAS.forEach(ar => {
@@ -260,7 +352,9 @@ function render(){
 }
 
 $("btn-reset").addEventListener("click", () => {
-  answers = Array(ITEMS.length).fill(null); save(); render();
+  answers = Array(ITEMS.length).fill(null); save();
+  picks = {strong:"", change:""}; try { localStorage.setItem(PICK, JSON.stringify(picks)); } catch(e) {}
+  render();
   $("toast").textContent = ""; $("copy-fallback").hidden = true;
   window.scrollTo({top:0, behavior:"smooth"});
 });
@@ -276,6 +370,8 @@ function resultText(){
   });
   const nos = answers.map((a,i) => a === "no" ? i : -1).filter(i => i >= 0);
   if (nos.length){ lines.push("보완할 습관:"); nos.forEach(i => lines.push(`  ${i+1}. ${ITEMS[i].habit}`)); }
+  if (picks.strong !== "") lines.push(`나의 강점 습관: ${ITEMS[picks.strong].habit}`);
+  if (picks.change !== "") lines.push(`가장 먼저 바꿀 습관: ${ITEMS[picks.change].habit}`);
   return lines.join("\n");
 }
 $("btn-copy").addEventListener("click", () => {
