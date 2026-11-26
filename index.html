@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>*,*::before,*::after{box-sizing:border-box}:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}[hidden]{display:none!important}</style><title>민원 응대 습관 진단</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: checklist column + sticky scorecard on the right; stacks on phones */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#18212f; --muted:#5b6678; --line:#dde2ea;
+  --accent:#2453c7; --accent-soft:#e6ecfa;
+  --yes:#1d7f55; --yes-soft:#e3f3ea; --no:#c2410c; --no-soft:#fbe9df; --empty:#e4e8ef;
+  --font-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --font-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151d; --surface:#18202b; --ink:#e7ecf3; --muted:#9aa6b8; --line:#2a3443;
+  --accent:#7fa2ff; --accent-soft:#1f2c48;
+  --yes:#4fc48d; --yes-soft:#16302a; --no:#f08a55; --no-soft:#3a2418; --empty:#2a3342; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151d; --surface:#18202b; --ink:#e7ecf3; --muted:#9aa6b8; --line:#2a3443;
+  --accent:#7fa2ff; --accent-soft:#1f2c48;
+  --yes:#4fc48d; --yes-soft:#16302a; --no:#f08a55; --no-soft:#3a2418; --empty:#2a3342; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto;padding-block:32px 56px;display:flex;flex-direction:column;gap:24px}
+header{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-size:12px;letter-spacing:.08em;color:var(--accent);font-weight:600}
+h1{margin:0;font-size:clamp(24px,4vw,32px);line-height:1.25;font-weight:700;text-wrap:balance}
+.lede{margin:0;color:var(--muted);max-width:60ch}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+@media (max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+.list{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.list-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.list-head strong{font-size:15px}
+.quick{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  border-radius:6px;padding:6px 12px;cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn:focus-visible,.seg input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+
+ol{list-style:none;margin:0;padding:0}
+.item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);transition:background .15s}
+.item:last-child{border-bottom:0}
+.item[data-state="yes"]{background:linear-gradient(90deg,var(--yes-soft),transparent 60%)}
+.item[data-state="no"]{background:linear-gradient(90deg,var(--no-soft),transparent 60%)}
+.no{font-family:var(--font-num);font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.text{display:flex;flex-direction:column;gap:4px;min-width:0}
+.habit{font-weight:500}
+.chip{align-self:flex-start;font-size:12px;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:1px 8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;padding:7px 14px;font-size:14px;font-weight:600;color:var(--muted);min-width:58px;text-align:center}
+.seg label+label span{border-left:1px solid var(--line)}
+.seg input[value="yes"]:checked+span{background:var(--yes);color:var(--surface)}
+.seg input[value="no"]:checked+span{background:var(--no);color:var(--surface)}
+@media (max-width:520px){
+  .item{grid-template-columns:28px minmax(0,1fr);row-gap:10px}
+  .seg{grid-column:2;justify-self:start}
+}
+
+aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);display:flex;flex-direction:column;gap:16px}
+@media (max-width:880px){aside{position:static}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.score-row{display:flex;align-items:baseline;gap:6px}
+.score{font-family:var(--font-num);font-size:52px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.of{font-family:var(--font-num);color:var(--muted);font-size:18px}
+.grade{margin-left:auto;align-self:center;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--empty);color:var(--muted)}
+.grade[data-g="top"]{background:var(--yes-soft);color:var(--yes)}
+.grade[data-g="good"]{background:var(--accent-soft);color:var(--accent)}
+.grade[data-g="mid"],.grade[data-g="low"]{background:var(--no-soft);color:var(--no)}
+.cells{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.cell{height:22px;border-radius:3px;background:var(--empty);font-family:var(--font-num);font-size:10px;display:grid;place-items:center;color:var(--muted)}
+.cell[data-state="yes"]{background:var(--yes);color:var(--surface)}
+.cell[data-state="no"]{background:var(--no);color:var(--surface)}
+.status{margin:0;font-size:13px;color:var(--muted)}
+.label{font-size:12px;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.areas{display:flex;flex-direction:column;gap:10px}
+.area{display:grid;grid-template-columns:64px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:13px}
+.bar{height:8px;border-radius:4px;background:var(--empty);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .3s}
+.area b{font-family:var(--font-num);font-weight:500;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.tips{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.tips li{display:flex;flex-direction:column;gap:2px;padding-left:12px;border-left:3px solid var(--no)}
+.tips .t{font-weight:600;font-size:14px}
+.tips .d{font-size:13px;color:var(--muted)}
+.empty-note{font-size:13px;color:var(--muted);margin:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.toast{font-size:13px;color:var(--yes);min-height:1em;margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">자가진단 · 10문항</span>
+    <h1>민원 응대 습관 진단</h1>
+    <p class="lede">평소 전화·방문 응대에서 실제로 하고 있는 쪽을 골라 주세요. 고르는 즉시 점수와 보완할 습관이 오른쪽에 나타납니다.</p>
+  </header>
+
+  <div class="grid">
+    <section class="list" aria-label="응대 습관 체크리스트">
+      <div class="list-head">
+        <strong>나의 응대 습관</strong>
+        <div class="quick">
+          <button class="btn" id="btn-reset" type="button">처음부터 다시</button>
+        </div>
+      </div>
+      <ol id="items"></ol>
+    </section>
+
+    <aside>
+      <div class="card" aria-live="polite">
+        <span class="label">진단 결과</span>
+        <div class="score-row">
+          <span class="score" id="score">0</span><span class="of">/ 10</span>
+          <span class="grade" id="grade">진단 전</span>
+        </div>
+        <div class="cells" id="cells"></div>
+        <p class="status" id="status">10문항 중 0문항 응답</p>
+      </div>
+
+      <div class="card">
+        <span class="label">영역별 실천율</span>
+        <div class="areas" id="areas"></div>
+      </div>
+
+      <div class="card">
+        <span class="label">이렇게 바꿔 보세요</span>
+        <ul class="tips" id="tips"></ul>
+        <p class="empty-note" id="tips-empty">‘아니오’를 고른 습관이 여기에 실천 방법과 함께 정리됩니다.</p>
+      </div>
+
+      <div class="card">
+        <div class="actions">
+          <button class="btn" id="btn-copy" type="button">결과 복사</button>
+        </div>
+        <p class="toast" id="toast"></p>
+        <textarea id="copy-fallback" rows="6" hidden readonly style="width:100%;font:inherit;font-size:13px"></textarea>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const ITEMS = [
+  {habit:"전화벨이 3번 울리기 전에 받는다", tag:"수신", area:"phone",
+   tip:"자리를 비울 땐 당겨받기나 착신 전환을 걸어 두고, 업무 중이어도 수화기부터 드세요."},
+  {habit:"전화 첫마디에 인사 · 소속 · 이름을 모두 말한다", tag:"맞이인사", area:"phone",
+   tip:"“감사합니다, ○○과 ○○○입니다.” 한 문장을 입에 붙여 두세요."},
+  {habit:"방문 민원인을 보면 하던 일을 멈추고 먼저 인사한다", tag:"방문 맞이", area:"visit",
+   tip:"손을 멈추고 눈을 맞춘 뒤 “어서 오세요, 무엇을 도와드릴까요?”로 먼저 말을 건네세요."},
+  {habit:"민원인 말에 “아, 그러셨군요” 같은 호응어를 쓴다", tag:"공감 태도", area:"attitude",
+   tip:"“아, 그러셨군요”, “많이 불편하셨겠어요”처럼 자주 쓸 호응어 두세 개를 정해 두세요."},
+  {habit:"민원인의 말을 끊지 않고 끝까지 듣는다", tag:"경청 태도", area:"attitude",
+   tip:"메모하며 끝까지 듣고, 말이 끝나면 “말씀하신 내용이 ~ 맞으시죠?”로 확인하세요."},
+  {habit:"내 담당이 아니어도 담당자·번호를 안내하고 연결한다", tag:"연결 가점", area:"phone",
+   tip:"연결 전에 담당 부서·담당자·직통번호를 먼저 알려 드리면 끊겨도 다시 찾을 수 있습니다."},
+  {habit:"통화를 마칠 때 요점을 확인하고 추가 문의를 여쭌다", tag:"종료인사", area:"phone",
+   tip:"“정리하면 ~입니다. 더 궁금하신 점 있으실까요?”로 마무리하세요."},
+  {habit:"끝인사에 소속·이름을 다시 말한다", tag:"종료인사", area:"phone",
+   tip:"“○○과 ○○○였습니다. 감사합니다.”로 끝내면 민원인이 담당자를 기억합니다."},
+  {habit:"상대가 먼저 끊은 후 수화기를 내려놓는다", tag:"통화종료", area:"phone",
+   tip:"끝인사 뒤 2~3초 기다려 상대가 끊은 것을 확인하고 내려놓으세요."},
+  {habit:"방문 민원인이 떠날 때 일어서서 배웅 인사를 한다", tag:"방문 종료", area:"visit",
+   tip:"자리에서 일어나 “안녕히 가십시오”로 배웅하세요."}
+];
+const AREAS = [
+  {key:"phone", name:"전화 응대"},
+  {key:"visit", name:"방문 응대"},
+  {key:"attitude", name:"공감·경청"}
+];
+const STORE = "civil-habit-check-v1";
+let answers = Array(ITEMS.length).fill(null);
+try { const s = JSON.parse(localStorage.getItem(STORE)); if (Array.isArray(s) && s.length === ITEMS.length) answers = s; } catch(e) {}
+
+const $ = id => document.getElementById(id);
+const list = $("items");
+ITEMS.forEach((it, i) => {
+  const li = document.createElement("li");
+  li.className = "item"; li.id = "item-" + (i+1);
+  li.innerHTML = `
+    <span class="no">${String(i+1).padStart(2,"0")}</span>
+    <div class="text"><span class="habit"></span><span class="chip"></span></div>
+    <div class="seg" role="radiogroup" aria-label="${i+1}번 응답">
+      <label><input type="radio" id="q${i+1}-yes" name="q${i+1}" value="yes"><span>예</span></label>
+      <label><input type="radio" id="q${i+1}-no" name="q${i+1}" value="no"><span>아니오</span></label>
+    </div>`;
+  li.querySelector(".habit").textContent = it.habit;
+  li.querySelector(".chip").textContent = it.tag;
+  li.addEventListener("change", e => { answers[i] = e.target.value; save(); render(); });
+  list.appendChild(li);
+});
+const cells = $("cells");
+ITEMS.forEach((_, i) => { const c = document.createElement("span"); c.className = "cell"; c.textContent = i+1; cells.appendChild(c); });
+
+function save(){ try { localStorage.setItem(STORE, JSON.stringify(answers)); } catch(e) {} }
+
+function gradeOf(yes, done){
+  if (done < ITEMS.length) return {g:"", label:"진단 중"};
+  if (yes >= 9) return {g:"top", label:"우수"};
+  if (yes >= 7) return {g:"good", label:"양호"};
+  if (yes >= 5) return {g:"mid", label:"보통"};
+  return {g:"low", label:"개선 필요"};
+}
+const SUMMARY = {
+  top:"응대 습관이 몸에 배어 있습니다. 지금처럼 유지하세요.",
+  good:"기본기는 갖췄습니다. 아래 습관만 보완하면 우수 수준입니다.",
+  mid:"절반가량 실천 중입니다. 아래 습관부터 하나씩 바꿔 보세요.",
+  low:"기본 응대 습관을 다시 잡을 때입니다. 아래 순서대로 연습해 보세요."
+};
+
+function render(){
+  const yes = answers.filter(a => a === "yes").length;
+  const done = answers.filter(a => a).length;
+  answers.forEach((a, i) => {
+    const li = $("item-" + (i+1));
+    li.dataset.state = a || "";
+    li.querySelectorAll("input").forEach(inp => inp.checked = inp.value === a);
+    cells.children[i].dataset.state = a || "";
+  });
+  $("score").textContent = yes;
+  const gr = gradeOf(yes, done);
+  const gEl = $("grade"); gEl.textContent = done === 0 ? "진단 전" : gr.label; gEl.dataset.g = gr.g;
+  $("status").textContent = done < ITEMS.length
+    ? `10문항 중 ${done}문항 응답 · 남은 문항 ${ITEMS.length - done}개`
+    : SUMMARY[gr.g];
+
+  const areas = $("areas"); areas.innerHTML = "";
+  AREAS.forEach(ar => {
+    const idx = ITEMS.map((it,i) => it.area === ar.key ? i : -1).filter(i => i >= 0);
+    const y = idx.filter(i => answers[i] === "yes").length;
+    const row = document.createElement("div"); row.className = "area";
+    row.innerHTML = `<span>${ar.name}</span><span class="bar"><i style="width:${y/idx.length*100}%"></i></span><b>${y}/${idx.length}</b>`;
+    areas.appendChild(row);
+  });
+
+  const tips = $("tips"); tips.innerHTML = "";
+  answers.forEach((a, i) => {
+    if (a !== "no") return;
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="t"></span><span class="d"></span>`;
+    li.querySelector(".t").textContent = `${i+1}. ${ITEMS[i].tag} — ${ITEMS[i].habit}`;
+    li.querySelector(".d").textContent = ITEMS[i].tip;
+    tips.appendChild(li);
+  });
+  const noCount = answers.filter(a => a === "no").length;
+  $("tips-empty").hidden = noCount > 0;
+  $("tips-empty").textContent = (done === ITEMS.length && noCount === 0)
+    ? "보완할 습관이 없습니다. 모든 항목을 실천하고 있어요."
+    : "‘아니오’를 고른 습관이 여기에 실천 방법과 함께 정리됩니다.";
+}
+
+$("btn-reset").addEventListener("click", () => {
+  answers = Array(ITEMS.length).fill(null); save(); render();
+  $("toast").textContent = ""; $("copy-fallback").hidden = true;
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+function resultText(){
+  const yes = answers.filter(a => a === "yes").length;
+  const done = answers.filter(a => a).length;
+  const gr = gradeOf(yes, done);
+  const lines = [`[민원 응대 습관 진단] ${yes}/10 · ${done < 10 ? "진단 중(" + done + "문항 응답)" : gr.label}`];
+  AREAS.forEach(ar => {
+    const idx = ITEMS.map((it,i) => it.area === ar.key ? i : -1).filter(i => i >= 0);
+    lines.push(`- ${ar.name}: ${idx.filter(i => answers[i] === "yes").length}/${idx.length}`);
+  });
+  const nos = answers.map((a,i) => a === "no" ? i : -1).filter(i => i >= 0);
+  if (nos.length){ lines.push("보완할 습관:"); nos.forEach(i => lines.push(`  ${i+1}. ${ITEMS[i].habit}`)); }
+  return lines.join("\n");
+}
+$("btn-copy").addEventListener("click", () => {
+  const text = resultText();
+  const fb = $("copy-fallback");
+  const showFallback = () => { fb.value = text; fb.hidden = false; fb.select(); $("toast").textContent = "아래 내용을 선택해 복사하세요."; };
+  if (!navigator.clipboard) return showFallback();
+  navigator.clipboard.writeText(text)
+    .then(() => { fb.hidden = true; $("toast").textContent = "결과를 복사했습니다."; })
+    .catch(showFallback);
+});
+
+render();
+</script>
+
+</body>
+</html>
