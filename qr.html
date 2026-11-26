@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>민원 응대 습관 진단 QR</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&display=swap">
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff;color:#18212f;
+    font-family:"IBM Plex Sans KR","Malgun Gothic",sans-serif;padding:24px;box-sizing:border-box}
+  .sheet{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+  h1{margin:0;font-size:28px}
+  p{margin:0;color:#5b6678}
+  img{width:min(320px,80vw);height:auto;image-rendering:pixelated}
+  .url{font-size:13px;color:#2453c7;word-break:break-all}
+  .hint{font-size:12px}
+  @media print{.hint{display:none}}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <h1>민원 응대 습관 진단</h1>
+  <p>QR을 찍고 10문항에 답해 보세요</p>
+  <img id="qr" alt="진단 페이지 QR 코드">
+  <span class="url" id="url"></span>
+  <p class="hint">QR 이미지를 길게 누르거나 우클릭해서 저장할 수 있습니다. 이 페이지를 인쇄해도 됩니다.</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+  const url = new URL("./", location.href).href;
+  document.getElementById("url").textContent = url;
+  const qr = qrcode(0, "M"); qr.addData(url); qr.make();
+  const n = qr.getModuleCount(), cell = 16, m = 4 * cell, size = n * cell + m * 2;
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, size, size); ctx.fillStyle = "#000";
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++)
+    if (qr.isDark(r, k)) ctx.fillRect(m + k * cell, m + r * cell, cell, cell);
+  document.getElementById("qr").src = c.toDataURL("image/png");
+</script>
+</body>
+</html>
